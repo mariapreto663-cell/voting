@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>课题组年度评奖投票</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+        }
+        .box {
+            border: 1px solid #ccc;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        select, button {
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>课题组年度评奖投票系统</h1>
+
+<div class="box">
+    <h2>① 选择投票人</h2>
+    <select id="voter">
+        <option value="">--请选择--</option>
+    </select>
+</div>
+
+<div class="box">
+    <h2>② 各奖项投票（每项只能选 1 人）</h2>
+    <div id="awards"></div>
+</div>
+
+<button onclick="submitVote()">提交本次投票</button>
+
+<hr>
+
+<button onclick="showResult()">📊 查看各奖项结果</button>
+<pre id="result"></pre>
+
+<script>
+    // 权重
+    const weights = {
+        "豆文杰": 1.8,
+        "祝靖远": 1.65,
+        "崔卫豪": 1.5,
+        "包启航": 1.5,
+        "孔旭旭": 1.5,
+        "张辰璐": 1.5,
+        "顾志政": 1.2,
+        "孙文豪": 1.2,
+        "刘雨鑫": 1.1,
+        "竹永阳": 1.1,
+        "王思睿": 1.1,
+        "刘磊": 1.0,
+        "刘清逸": 1.0,
+        "李允凯": 1.0,
+        "那诗雨": 1.0,
+        "老师": 2.0
+    };
+
+    const voters = Object.keys(weights);
+    const candidates = voters.filter(n => n !== "老师");
+
+    const awardNames = [
+        "年度综合表现奖",
+        "科研突出贡献奖",
+        "学术潜力奖",
+        "团队协作奖",
+        "进步最快奖",
+        "特别贡献奖"
+    ];
+
+    // 奖项 -> 得票
+    const scores = {};
+    awardNames.forEach(a => {
+        scores[a] = {};
+        candidates.forEach(c => scores[a][c] = 0);
+    });
+
+    // 初始化投票人
+    const voterSelect = document.getElementById("voter");
+    voters.forEach(name => {
+        const op = document.createElement("option");
+        op.value = name;
+        op.textContent = name;
+        voterSelect.appendChild(op);
+    });
+
+    // 初始化奖项选择
+    const awardDiv = document.getElementById("awards");
+    awardNames.forEach(award => {
+        const div = document.createElement("div");
+        div.innerHTML = `<strong>${award}</strong><br>`;
+        const select = document.createElement("select");
+        select.id = award;
+        select.innerHTML = `<option value="">--请选择--</option>`;
+        candidates.forEach(name => {
+            select.innerHTML += `<option value="${name}">${name}</option>`;
+        });
+        div.appendChild(select);
+        awardDiv.appendChild(div);
+        awardDiv.appendChild(document.createElement("br"));
+    });
+
+    function submitVote() {
+        const voter = voterSelect.value;
+        if (!voter) {
+            alert("请先选择投票人");
+            return;
+        }
+
+        const weight = weights[voter];
+
+        for (let award of awardNames) {
+            const selected = document.getElementById(award).value;
+            if (!selected) {
+                alert("每个奖项都必须选择 1 人");
+                return;
+            }
+            scores[award][selected] += weight;
+        }
+
+        voterSelect.value = "";
+        awardNames.forEach(a => document.getElementById(a).value = "");
+
+        alert("投票成功！");
+    }
+
+    function showResult() {
+        let text = "";
+        awardNames.forEach(award => {
+            text += `【${award}】\n`;
+            const ranking = Object.entries(scores[award])
+                .sort((a, b) => b[1] - a[1]);
+            ranking.forEach((r, i) => {
+                text += `${i + 1}. ${r[0]}：${r[1].toFixed(2)}\n`;
+            });
+            text += `🏆 获奖者：${ranking[0][0]}\n\n`;
+        });
+        document.getElementById("result").textContent = text;
+    }
+</script>
+
+</body>
+</html>
